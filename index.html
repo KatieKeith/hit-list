@@ -33,6 +33,7 @@
   --warmup:#7FA8E8;
   --cooldown:#A98BE0;
   --flex:#C9A227;
+  --yoga:#E58FB0;
   --quit:#E2685C;
   --r:14px;
 }
@@ -99,6 +100,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--work);outl
 .seg button[aria-pressed="true"]{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
 .seg.mode button[aria-pressed="true"]{background:var(--work);color:#191106;box-shadow:none}
 .seg.mode.flexmode button[aria-pressed="true"]{background:var(--flex);color:#191106}
+.seg.mode.yogamode button[aria-pressed="true"]{background:var(--yoga);color:#191106}
+.seg.mode button{padding:11px 4px;font-size:14px}
 .seg.sm button{padding:8px 4px;font-size:13px}
 
 /* stepper */
@@ -146,6 +149,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--work);outl
 .prev-list .sect.c{color:var(--cooldown)}
 .prev-list .sect.m{color:var(--work)}
 .flexmode-on .prev-list .sect.m{color:var(--flex)}
+.yogamode-on .prev-list .sect.m{color:var(--yoga)}
 
 /* this week */
 .week{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -188,6 +192,7 @@ select.fld{appearance:none;-webkit-appearance:none}
   font-weight:700;font-size:16px;
 }
 .flexmode-on .addbtn{background:var(--flex)}
+.yogamode-on .addbtn{background:var(--yoga)}
 .mine-form .tog{background:var(--surface2);border:1px solid var(--line)}
 
 /* start bar */
@@ -203,6 +208,7 @@ select.fld{appearance:none;-webkit-appearance:none}
   text-transform:uppercase;letter-spacing:.06em;
 }
 .flexmode-on .start{background:var(--flex)}
+.yogamode-on .start{background:var(--yoga)}
 .start:active{filter:brightness(.92)}
 
 /* ---------- player ---------- */
@@ -222,6 +228,7 @@ select.fld{appearance:none;-webkit-appearance:none}
 .pip.filled[data-t="warmup"]{background:var(--warmup)}
 .pip.filled[data-t="work"],.pip.filled[data-t="hold"]{background:var(--work)}
 .flexmode-on .pip.filled[data-t="hold"]{background:var(--flex)}
+.yogamode-on .pip.filled[data-t="hold"]{background:var(--yoga)}
 .pip.filled[data-t="cooldown"]{background:var(--cooldown)}
 .pip.current{background:var(--text);box-shadow:0 0 0 3px rgba(234,240,247,.18)}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 0}
@@ -354,13 +361,14 @@ select.fld{appearance:none;-webkit-appearance:none}
   <div class="wrap">
     <header class="mast">
       <h1>Hit<span>.</span>List</h1>
-      <p>Interval workouts built to the length you ask for. <span class="build">Build 17</span></p>
+      <p>Interval workouts built to the length you ask for. <span class="build">Build 18</span></p>
     </header>
 
     <div class="block">
       <div class="seg mode" id="mode" role="group" aria-label="Workout type">
         <button data-mode="strength" aria-pressed="true">Strength &amp; HIIT</button>
         <button data-mode="flex" aria-pressed="false">Flexibility</button>
+        <button data-mode="yoga" aria-pressed="false">Yoga</button>
       </div>
     </div>
 
@@ -422,12 +430,20 @@ select.fld{appearance:none;-webkit-appearance:none}
 
     <div id="flex-only" hidden>
       <div class="block">
-        <span class="lab">Hold each stretch for</span>
+        <span class="lab" id="hold-lab">Hold each stretch for</span>
         <div class="seg sm" id="hold" role="group" aria-label="Hold length">
           <button data-v="30">30s</button>
           <button data-v="45" aria-pressed="true">45s</button>
           <button data-v="60">60s</button>
           <button data-v="75">75s</button>
+        </div>
+      </div>
+      <div class="block" id="yoga-only" hidden>
+        <span class="lab">Mix</span>
+        <div class="toggles">
+          <button class="tog" data-tog="pilates" aria-pressed="true">
+            <span class="tt">Pilates moves<span class="ts">Some use light dumbbells</span></span><span class="sw"></span>
+          </button>
         </div>
       </div>
     </div>
@@ -853,12 +869,96 @@ const STRETCH=[
 {n:"Bridge pose hold",ord:4,s:false,c:"Feet hip-width, lift the hips and hold"}
 ];
 
+/* Yoga mixes strength and flexibility at intermediate level. It has no
+   headstand or handstand, and shoulder stand is its only inversion.
+   ord is the phase, and phases run in this order. 0 opening, 1 standing,
+   2 balance, 3 plank and arms, 4 Pilates, 5 seated and kneeling, 6 lying down.
+   s means both sides. so orders poses inside a phase, so front-lying poses
+   come first and fish follows shoulder stand and plough. p marks Pilates. */
+const YOGA=[
+/* opening */
+{n:"Mountain pose with arm reach",ord:0,s:false,c:"Feet grounded, reach up tall, then lower with the breath"},
+{n:"Half sun salutation",ord:0,s:false,c:"Reach up, fold, half lift, fold, rise. Repeat at your own pace"},
+{n:"Sun salutation",ord:0,s:false,c:"Up, fold, step back, plank, lower, up dog, down dog, step forward. Keep flowing"},
+{n:"Cat-cow flow",ord:0,s:false,c:"On all fours, arch and round with the breath"},
+/* standing */
+{n:"Warrior I",ord:1,s:true,c:"Back heel down, hips face forward, arms reach up"},
+{n:"Warrior II",ord:1,s:true,c:"Front knee over the ankle, arms long, look past the front hand"},
+{n:"Reverse warrior",ord:1,s:true,c:"From warrior II, back hand slides down, front arm reaches up and over"},
+{n:"Extended side angle",ord:1,s:true,c:"Forearm on the front thigh, top arm reaches past the ear"},
+{n:"Humble warrior",ord:1,s:true,c:"From warrior I, clasp the hands behind, fold inside the front knee"},
+{n:"High lunge",ord:1,s:true,c:"Lift the back heel, keep that leg strong, arms up"},
+{n:"Crescent lunge twist",ord:1,s:true,c:"Prayer hands, elbow outside the front knee, twist up"},
+{n:"Chair pose",ord:1,s:false,c:"Bend the knees as if into a chair, arms up, weight in the heels"},
+{n:"Twisted chair",ord:1,s:true,c:"From chair, hook the elbow outside the opposite knee"},
+{n:"Goddess pose",ord:1,s:false,c:"Wide stance, toes out, bend low, elbows bent at shoulder height"},
+{n:"Revolved triangle",ord:1,s:true,c:"Hips square, hand outside the front foot, twist the chest up"},
+/* balance */
+{n:"Tree pose",ord:2,s:true,c:"Foot on the inner thigh or calf, never the knee. Hands to the chest or up"},
+{n:"Eagle pose",ord:2,s:true,c:"Wrap arm over arm and leg over leg, then bend deep"},
+{n:"Warrior III",ord:2,s:true,c:"Body and back leg level, hips square to the floor"},
+{n:"Half moon",ord:2,s:true,c:"Hand to the floor or a block, stack the hips, reach up"},
+{n:"Dancer pose",ord:2,s:true,c:"Hold the back foot, kick into the hand, reach forward"},
+{n:"Standing hand to big toe",ord:2,s:true,c:"Hold the big toe or a strap, extend the leg forward, stand tall"},
+{n:"Standing knee hug balance",ord:2,s:true,c:"Pull one knee to the chest, standing leg strong"},
+{n:"Chair pose on tiptoes",ord:2,s:false,c:"Lift the heels, bend deep, knees together"},
+/* plank and arms */
+{n:"Downward dog",ord:3,s:false,c:"Hips high, long spine, press the heels towards the floor"},
+{n:"Three-legged dog",ord:3,s:true,c:"From down dog, lift one leg high, hips stay level"},
+{n:"Knee to nose plank",ord:3,s:true,c:"From three-legged dog, draw the knee to the nose, round the back. Repeat"},
+{n:"Plank pose",ord:3,s:false,c:"Shoulders over the wrists, long line heel to head"},
+{n:"Plank to down dog flow",ord:3,s:false,c:"Push back to down dog, glide forward to plank, with the breath"},
+{n:"Low plank hold",ord:3,s:false,c:"Lower halfway, elbows hug the ribs, knees down if you need"},
+{n:"Side plank pose",ord:3,s:true,c:"Hips stacked and lifted, top arm reaches up"},
+{n:"Dolphin pose",ord:3,s:false,c:"Forearms down, hips high, walk the feet in"},
+{n:"Dolphin plank",ord:3,s:false,c:"Forearms down, long body, don't let the hips sag"},
+{n:"Reverse tabletop",ord:3,s:false,c:"Hands behind, feet flat, lift the hips level with the knees"},
+{n:"Reverse plank",ord:3,s:false,c:"Legs long, lift the hips, open the chest"},
+{n:"Boat pose",ord:3,s:false,c:"Balance just behind the tailbone, shins level, arms reach forward"},
+{n:"Bird dog hold",ord:3,s:true,c:"On all fours, opposite arm and leg long, hold still"},
+{n:"Crow pose prep",ord:3,s:false,c:"Knees to the backs of the arms, lean forward, toes can stay down"},
+/* Pilates */
+{n:"Pilates hundred",ord:4,s:false,p:1,c:"Legs at tabletop, arms pump by the sides. In for five, out for five"},
+{n:"Weighted roll-up",ord:4,s:false,p:1,c:"Light weights held out, roll up and down one vertebra at a time"},
+{n:"Single-leg stretch",ord:4,s:false,p:1,c:"Head up, pull one knee in, other leg long, switch"},
+{n:"Double-leg stretch",ord:4,s:false,p:1,c:"Reach the arms and legs out long, circle the arms back in"},
+{n:"Criss-cross",ord:4,s:false,p:1,c:"Elbow towards the opposite knee, slow and controlled"},
+{n:"Teaser prep",ord:4,s:false,p:1,c:"Roll up into a V, arms parallel to the legs, knees bent if you need"},
+{n:"Swimming",ord:4,s:false,p:1,c:"On your front, flutter opposite arm and leg, chest lifted"},
+{n:"Side-lying leg lift",ord:4,s:true,p:1,c:"Hips stacked, lift the top leg slowly, no rocking"},
+{n:"Single-leg circles",ord:4,s:true,p:1,c:"On your back, one leg up, draw small circles, hips still"},
+{n:"Kneeling bicep curl and press",ord:4,s:false,p:1,c:"Light weights, kneel tall, curl then press overhead"},
+{n:"Chest expansion",ord:4,s:false,p:1,c:"Light weights, kneel tall, sweep the arms back past the hips"},
+{n:"Zip-up",ord:4,s:false,p:1,c:"Light weights, draw them up the front of the body, elbows wide"},
+{n:"Arm circles with weights",ord:4,s:false,p:1,c:"Light weights, arms out to the sides, small slow circles"},
+{n:"Boxing",ord:4,s:false,p:1,c:"Light weights, hinge forward, punch one arm forward and one back"},
+{n:"Lying chest fly",ord:4,s:false,p:1,c:"Light weights, on your back, open the arms wide and close"},
+{n:"Spine twist with weights",ord:4,s:false,p:1,c:"Spine tall, legs long, arms out, twist from the waist"},
+/* seated and kneeling */
+{n:"Hero pose",ord:5,s:false,c:"Kneel with the hips between the heels, chest tall"},
+{n:"Gate pose",ord:5,s:true,c:"Kneel, one leg out to the side, reach over it"},
+{n:"Staff pose",ord:5,s:false,c:"Legs straight, hands press down by the hips, spine tall"},
+{n:"Marichi twist",ord:5,s:true,c:"One knee up, hug it, twist towards it"},
+{n:"Fire log pose",ord:5,s:true,c:"Shins stacked, spine tall, fold forward if you like"},
+{n:"Half splits",ord:5,s:true,c:"Back knee down, front leg straight, hinge forward"},
+{n:"Low lunge quad stretch",ord:5,s:true,c:"Back knee down, reach back for the foot"},
+{n:"Seated wide-leg twist",ord:5,s:true,c:"Legs wide, turn to face one leg, fold over it"},
+/* lying down, front then back */
+{n:"Locust pose",ord:6,s:false,so:1,c:"On your front, lift the chest, arms and legs"},
+{n:"Bow pose",ord:6,s:false,so:1,c:"On your front, hold the ankles, kick into the hands to lift"},
+{n:"Single-leg bridge",ord:6,s:true,so:2,c:"One leg to the ceiling, hips stay level"},
+{n:"Supine hand to big toe",ord:6,s:true,so:2,c:"Hold the foot or a strap, leg up, then open it out to the side"},
+{n:"Shoulder stand",ord:6,s:false,so:3,c:"Weight on the upper arms, hands on the back, legs straight up. Skip it if your neck complains"},
+{n:"Plough pose",ord:6,s:false,so:4,c:"Legs over the head, toes to the floor or a block behind you"},
+{n:"Fish pose",ord:6,s:false,so:5,c:"On the forearms, lift the chest, crown lightly to the floor"}
+];
+
 /* ===================== settings ===================== */
 const DEFAULTS={
   // minutes is whichever tab you are on; minsBy is what each tab remembers.
-  mode:"strength", minutes:30, minsBy:{strength:30,flex:30},
-  work:40, rest:20, perCircuit:6, hold:45,
-  db:true, band:true, beeps:true, voice:true,
+  mode:"strength", minutes:30, minsBy:{strength:30,flex:30,yoga:30},
+  work:40, rest:20, perCircuit:6, hold:45, holdBy:{flex:45,yoga:45},
+  db:true, band:true, beeps:true, voice:true, pilates:true,
   // Katie walks a lot, so legs get less and the neglected groups get more.
   pri:{legs:1,glutes:2,core:3,abs:3,upper:3,cardio:2},
   custom:[],
@@ -879,7 +979,9 @@ function load(){
         log:Array.isArray(o.log)?o.log:[]};
       // Before the two tabs kept their own length, there was one number. Seed
       // both from it so nothing jumps on the first load after this change.
-      out.minsBy={strength:DEFAULTS.minsBy.strength,flex:DEFAULTS.minsBy.flex,...(o.minsBy||{})};
+      out.minsBy={...DEFAULTS.minsBy,...(o.minsBy||{})};
+      // Yoga and flexibility each keep their own hold length too.
+      out.holdBy={flex:o.hold||DEFAULTS.hold,yoga:DEFAULTS.hold,...(o.holdBy||{})};
       if(!o.minsBy && typeof o.minutes==="number"){
         out.minsBy.strength=o.minutes; out.minsBy.flex=o.minutes;
       }
@@ -894,7 +996,7 @@ function load(){
       return out;
     }
   }catch(e){}
-  return {...DEFAULTS,minsBy:{...DEFAULTS.minsBy},pri:{...DEFAULTS.pri},custom:[],log:[]};
+  return {...DEFAULTS,minsBy:{...DEFAULTS.minsBy},holdBy:{...DEFAULTS.holdBy},pri:{...DEFAULTS.pri},custom:[],log:[]};
 }
 function save(){ try{ localStorage.setItem("hitlist",JSON.stringify(S)); }catch(e){} }
 
@@ -1145,43 +1247,77 @@ function buildStrength(){
   return {segs,shape,sets:sets.slice(0,best.nc),warm,cool,circuits:best.nc,per:best.per};
 }
 
-function buildFlex(){
+/* Holds for the flexibility and yoga tabs. Phases run in order, each taking
+   its share of the time. A two-sided pose always runs both sides, so the
+   session can run one hold over rather than finish on one side. */
+function buildHolds(lib,phases){
   const target=S.minutes*60, trans=5, iv=S.hold+trans;
-  // The session is mobility from start to finish, so no warm-up or cool-down.
-  // It opens with the gentler standing stretches and closes in corpse pose.
   const rest=target<=15*60?60:target<=30*60?90:120;
-  let slots=Math.max(4,Math.round((target-rest)/iv));
+  const slots=Math.max(4,Math.round((target-rest)/iv));
+  const share=phases.reduce((a,p)=>a+p.w,0);
 
-  // spread across standing, floor, seated, lying in that order
-  const want={1:0.28,2:0.34,3:0.18,4:0.20};
   const chosen=[];
-  for(const ord of [1,2,3,4]){
-    const n=Math.max(1,Math.round(slots*want[ord]));
-    const avail=STRETCH.concat(myStretch()).filter(s=>s.ord===ord);
-    for(const s of sample(avail,n)) chosen.push(s);
+  let used=0,cum=0;
+  for(const ph of phases){
+    cum+=ph.w;
+    const goal=Math.round(slots*cum/share);
+    const pick=[], all=lib.filter(s=>s.ord===ph.ord);
+    if(!all.length) continue;
+    // A long session with short holds can use up a phase, so go round again.
+    let bag=[], k=0;
+    while(used<goal){
+      if(k>=bag.length){ bag=sample(all,999); k=0; }
+      const x=bag[k++];
+      pick.push(x); used+=x.s?2:1;
+    }
+    pick.sort((a,b)=>(a.so||0)-(b.so||0));
+    pick.forEach(x=>chosen.push({x,ph:ph.name}));
   }
 
+  const yoga=S.mode==="yoga";
   const segs=[];
   let count=0;
-  for(const s of chosen){
-    const sides=s.s?["Left","Right"]:[null];
-    for(const side of sides){
-      if(count>=slots) break;
-      segs.push({t:"hold",n:side?s.n+" · "+side:s.n,c:s.c,d:S.hold});
+  for(const {x,ph} of chosen){
+    for(const side of (x.s?["Left","Right"]:[null])){
+      const seg={t:"hold",n:side?x.n+" · "+side:x.n,c:x.c,d:S.hold,ph};
+      if(yoga){
+        seg.chip=x.p?"Pilates":"Pose";
+        seg.met=x.p?3.8:3.3;
+        seg.q=x.n+(x.p?" pilates":" yoga")+" how to";
+      }
+      segs.push(seg);
       segs.push({t:"rest",n:"Change over",c:"",d:trans});
       count++;
     }
-    if(count>=slots) break;
   }
   if(segs.length&&segs[segs.length-1].t==="rest") segs.pop();
   segs.push({t:"cooldown",n:"Corpse pose",c:"Lie flat, palms up, let everything go",d:rest});
+  return {segs,count,rest};
+}
 
-  return {segs,shape:"Full body, "+count+" stretches held for "+S.hold+"s",chosen,rest};
+function buildFlex(){
+  const w=buildHolds(STRETCH.concat(myStretch()),[
+    {ord:1,w:.28,name:"Standing"},{ord:2,w:.34,name:"Kneeling and floor"},
+    {ord:3,w:.18,name:"Seated"},{ord:4,w:.20,name:"Lying down"}]);
+  w.shape="Full body, "+w.count+" stretches held for "+S.hold+"s";
+  return w;
+}
+
+function buildYoga(){
+  const phases=[
+    {ord:0,w:.08,name:"Opening"},{ord:1,w:.22,name:"Standing"},
+    {ord:2,w:.16,name:"Balance"},{ord:3,w:.18,name:"Plank and arms"},
+    {ord:4,w:.14,name:"Pilates"},{ord:5,w:.10,name:"Seated and kneeling"},
+    {ord:6,w:.12,name:"Lying down"}
+  ].filter(p=>p.ord!==4||S.pilates);
+  const w=buildHolds(YOGA,phases);
+  w.shape="Strength and flexibility, "+w.count+" poses held for "+S.hold+"s";
+  return w;
 }
 
 let W=null;
 function build(){
-  W = S.mode==="flex" ? buildFlex() : buildStrength();
+  W = S.mode==="flex" ? buildFlex() : S.mode==="yoga" ? buildYoga() : buildStrength();
   return W;
 }
 
@@ -1228,10 +1364,17 @@ function renderPreview(){
   };
 
   if(S.mode==="flex"){
-
     sect("Stretches","m");
     let n=0;
     W.segs.filter(s=>s.t==="hold").forEach(s=>item(++n,s.n,S.hold+"s"));
+    sect("To finish","c");
+    item(1,"Corpse pose",W.rest+"s");
+  }else if(S.mode==="yoga"){
+    let n=0,ph=null;
+    W.segs.filter(s=>s.t==="hold").forEach(s=>{
+      if(s.ph!==ph){ ph=s.ph; n=0; sect(ph,"m"); }
+      item(++n,s.n,S.hold+"s");
+    });
     sect("To finish","c");
     item(1,"Corpse pose",W.rest+"s");
   }else{
@@ -1272,7 +1415,7 @@ function renderWeek(){
   const w=weekStats();
   const last=S.log[0], lastEl=$("w-last");
   lastEl.textContent = last
-    ? (last.mode==="flex"?"Flexibility":"Strength")+", "+ago(last.t)
+    ? ({flex:"Flexibility",yoga:"Yoga"}[last.mode]||"Strength")+", "+ago(last.t)
     : "None yet";
   lastEl.classList.add("stale");
   const days=$("w-days"), bone=$("w-bone");
@@ -1312,12 +1455,18 @@ function setMode(m){
   if(typeof S.minsBy[m]==="number") S.minutes=S.minsBy[m];
   else S.minsBy[m]=S.minutes;
   $("v-minutes").textContent=S.minutes;
+  if(S.holdBy[m]) S.hold=S.holdBy[m];
+  $("hold").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.v)===S.hold)));
+  $("hold-lab").textContent = m==="yoga" ? "Hold each pose for" : "Hold each stretch for";
   save();
   [...$("mode").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));
   $("mode").classList.toggle("flexmode",m==="flex");
+  $("mode").classList.toggle("yogamode",m==="yoga");
   document.body.classList.toggle("flexmode-on",m==="flex");
-  $("strength-only").hidden = m==="flex";
-  $("flex-only").hidden = m!=="flex";
+  document.body.classList.toggle("yogamode-on",m==="yoga");
+  $("strength-only").hidden = m!=="strength";
+  $("flex-only").hidden = m==="strength";
+  $("yoga-only").hidden = m!=="yoga";
   refresh();
 }
 
@@ -1337,7 +1486,9 @@ function wireSeg(id,key,cast){
   const box=$(id);
   box.querySelectorAll("button").forEach(b=>{
     b.addEventListener("click",()=>{
-      S[key]=cast(b.dataset.v); save();
+      S[key]=cast(b.dataset.v);
+      if(key==="hold") S.holdBy[S.mode]=S.hold;
+      save();
       box.querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));
       refresh();
     });
@@ -1390,6 +1541,7 @@ function track(path){
    2.5. kcal/min = MET x 3.5 x kg / 200. This is an estimate from your body
    weight and the clock, not a measurement. */
 function metFor(seg){
+  if(seg.met) return seg.met;               // yoga holds 3.3, Pilates 3.8
   if(seg.t==="warmup") return 3.5;
   if(seg.t==="rest"||seg.t==="break") return 2.0;
   if(seg.t==="cooldown"||seg.t==="hold") return 2.5;
@@ -1517,8 +1669,8 @@ function enter(i){
   P.lastTick=null;
 
   const pl=$("player");
-  pl.style.setProperty("--accent",ACCENT[s.t]||"var(--work)");
-  $("chip").textContent=(S.mode==="flex"&&s.t==="cooldown")?"Relax":(CHIP[s.t]||"");
+  pl.style.setProperty("--accent",(S.mode==="yoga"&&s.t==="hold")?"var(--yoga)":(ACCENT[s.t]||"var(--work)"));
+  $("chip").textContent=s.chip||((S.mode!=="strength"&&s.t==="cooldown")?"Relax":(CHIP[s.t]||""));
   /* Two lines: where you are inside this circuit, and where that sits in the
      whole session. One circuit means the two are the same, so the second line
      is dropped. */
@@ -1542,7 +1694,7 @@ function enter(i){
   const named = resting ? nxt : s;
   const href = named
     ? "https://www.youtube.com/results?search_query="+
-      encodeURIComponent(named.n.split(" \u00b7 ")[0]+" exercise how to")
+      encodeURIComponent(named.q||(named.n.split(" \u00b7 ")[0]+" exercise how to"))
     : "";
   [["lookup",!resting&&!!named],["lookupnext",resting&&!!nxt]].forEach(([id,show])=>{
     const el=$(id);
