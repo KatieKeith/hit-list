@@ -361,7 +361,7 @@ select.fld{appearance:none;-webkit-appearance:none}
   <div class="wrap">
     <header class="mast">
       <h1>Hit<span>.</span>List</h1>
-      <p>Interval workouts built to the length you ask for. <span class="build">Build 18</span></p>
+      <p>Interval workouts built to the length you ask for. <span class="build">Build 19</span></p>
     </header>
 
     <div class="block">
@@ -1250,13 +1250,17 @@ function buildStrength(){
 /* Holds for the flexibility and yoga tabs. Phases run in order, each taking
    its share of the time. A two-sided pose always runs both sides, so the
    session can run one hold over rather than finish on one side. */
-function buildHolds(lib,phases){
+function buildHolds(lib,phases,opts){
+  opts=opts||{};
   const target=S.minutes*60, trans=5, iv=S.hold+trans;
   const rest=target<=15*60?60:target<=30*60?90:120;
   const slots=Math.max(4,Math.round((target-rest)/iv));
+  // Mixing gives each phase a different share of the time on every build.
+  if(opts.mix) phases=phases.map(p=>({...p,w:p.w*(0.6+Math.random()*0.8)}));
   const share=phases.reduce((a,p)=>a+p.w,0);
+  const avoid=opts.avoid||new Set();
 
-  const chosen=[];
+  const groups=[];
   let used=0,cum=0;
   for(const ph of phases){
     cum+=ph.w;
@@ -1264,15 +1268,44 @@ function buildHolds(lib,phases){
     const pick=[], all=lib.filter(s=>s.ord===ph.ord);
     if(!all.length) continue;
     // A long session with short holds can use up a phase, so go round again.
-    let bag=[], k=0;
+    // Poses from your last couple of sessions go to the back of the queue.
+    let bag=[], k=0, first=true;
     while(used<goal){
-      if(k>=bag.length){ bag=sample(all,999); k=0; }
+      if(k>=bag.length){
+        bag = first
+          ? sample(all.filter(x=>!avoid.has(x.n)),999).concat(sample(all.filter(x=>avoid.has(x.n)),999))
+          : sample(all,999);
+        k=0; first=false;
+      }
       const x=bag[k++];
       pick.push(x); used+=x.s?2:1;
     }
     pick.sort((a,b)=>(a.so||0)-(b.so||0));
-    pick.forEach(x=>chosen.push({x,ph:ph.name}));
+    groups.push({ph:ph.name,fixed:ph.fixed,items:pick});
   }
+
+  /* Without mixing, phases run in the order given. With it, the opening and
+     the lying-down phase stay at the ends and everything between is cut into
+     short blocks and shuffled, never two blocks of the same phase together. */
+  let order=groups;
+  if(opts.mix){
+    const blocks=[];
+    groups.filter(g=>!g.fixed&&g.items.length).forEach(g=>{
+      const it=g.items;
+      if(it.length>=4){
+        const cut=2+Math.floor(Math.random()*(it.length-3));
+        blocks.push({ph:g.ph,items:it.slice(0,cut)},{ph:g.ph,items:it.slice(cut)});
+      }else blocks.push(g);
+    });
+    let mid=sample(blocks,999);
+    for(let t=0;t<60;t++){
+      if(mid.every((b,i)=>i===0||b.ph!==mid[i-1].ph)) break;
+      mid=sample(blocks,999);
+    }
+    order=groups.filter(g=>g.fixed==="first").concat(mid,groups.filter(g=>g.fixed==="last"));
+  }
+  const chosen=[];
+  order.forEach(g=>g.items.forEach(x=>chosen.push({x,ph:g.ph})));
 
   const yoga=S.mode==="yoga";
   const segs=[];
@@ -1305,12 +1338,15 @@ function buildFlex(){
 
 function buildYoga(){
   const phases=[
-    {ord:0,w:.08,name:"Opening"},{ord:1,w:.22,name:"Standing"},
+    {ord:0,w:.08,name:"Opening",fixed:"first"},{ord:1,w:.22,name:"Standing"},
     {ord:2,w:.16,name:"Balance"},{ord:3,w:.18,name:"Plank and arms"},
     {ord:4,w:.14,name:"Pilates"},{ord:5,w:.10,name:"Seated and kneeling"},
-    {ord:6,w:.12,name:"Lying down"}
+    {ord:6,w:.12,name:"Lying down",fixed:"last"}
   ].filter(p=>p.ord!==4||S.pilates);
-  const w=buildHolds(YOGA,phases);
+  // Steer away from the poses in your last two yoga sessions.
+  const avoid=new Set();
+  S.log.filter(e=>e.mode==="yoga").slice(0,2).forEach(e=>(e.ex||[]).forEach(n=>avoid.add(n)));
+  const w=buildHolds(YOGA,phases,{mix:true,avoid});
   w.shape="Strength and flexibility, "+w.count+" poses held for "+S.hold+"s";
   return w;
 }
