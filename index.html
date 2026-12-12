@@ -361,7 +361,7 @@ select.fld{appearance:none;-webkit-appearance:none}
   <div class="wrap">
     <header class="mast">
       <h1>Hit<span>.</span>List</h1>
-      <p>Interval workouts built to the length you ask for. <span class="build">Build 20</span></p>
+      <p>Interval workouts built to the length you ask for. <span class="build">Build 21</span></p>
     </header>
 
     <div class="block">
@@ -972,16 +972,16 @@ const YOGA=[
 const DEFAULTS={
   // minutes is whichever tab you are on; minsBy is what each tab remembers.
   mode:"strength", minutes:30, minsBy:{strength:30,flex:30,yoga:30},
-  work:40, rest:20, perCircuit:6, hold:45, holdBy:{flex:45,yoga:45},
+  work:40, rest:10, perCircuit:6, hold:45, holdBy:{flex:45,yoga:45},
   db:true, band:true, heavy:true, beeps:true, voice:true, pilates:true,
   // Katie walks a lot, so legs get less and the neglected groups get more.
   pri:{legs:2,glutes:2,core:3,abs:2,upper:3,arms:3,cardio:2},
   custom:[],
   log:[],
   kg:0,
-  v:20
+  v:21
 };
-const LIMITS={minutes:[5,75,5],work:[15,90,5],rest:[0,60,5]};
+const LIMITS={minutes:[5,75,5],work:[15,90,5],rest:[10,60,5]};
 let S=load();
 
 function load(){
@@ -1017,7 +1017,9 @@ function load(){
         out.pri.arms=3;
         out.heavy=true;
       }
-      out.v=20;
+      // Build 21: rest between exercises is 10 seconds.
+      if(!o.v||o.v<21) out.rest=10;
+      out.v=21;
       return out;
     }
   }catch(e){}
