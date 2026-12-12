@@ -361,7 +361,7 @@ select.fld{appearance:none;-webkit-appearance:none}
   <div class="wrap">
     <header class="mast">
       <h1>Hit<span>.</span>List</h1>
-      <p>Interval workouts built to the length you ask for. <span class="build">Build 19</span></p>
+      <p>Interval workouts built to the length you ask for. <span class="build">Build 20</span></p>
     </header>
 
     <div class="block">
@@ -423,6 +423,9 @@ select.fld{appearance:none;-webkit-appearance:none}
           </button>
           <button class="tog" data-tog="band" aria-pressed="true">
             <span class="tt">Mat and resistance band<span class="ts">Banded glute and floor work</span></span><span class="sw"></span>
+          </button>
+          <button class="tog" data-tog="heavy" aria-pressed="true">
+            <span class="tt">Favor weights<span class="ts">Picks a dumbbell or band move over bodyweight most of the time</span></span><span class="sw"></span>
           </button>
         </div>
       </div>
@@ -624,7 +627,8 @@ const GROUPS=[
   {id:"glutes", name:"Glutes"},
   {id:"core",   name:"Core"},
   {id:"abs",    name:"Abs"},
-  {id:"upper",  name:"Upper body"},
+  {id:"upper",  name:"Chest, back, shoulders"},
+  {id:"arms",   name:"Arms"},
   {id:"cardio", name:"Cardio"}
 ];
 
@@ -641,10 +645,10 @@ const EX=[
 {n:"Cossack squat",g:"legs",e:"bw",c:"Wide stance, sink to one side"},
 {n:"Calf raise",g:"legs",e:"bw",c:"Slow up, slower down",d:1},
 {n:"Sumo squat",g:"legs",e:"bw",c:"Toes out, knees track the toes"},
-{n:"Goblet squat",g:"legs",e:"db",c:"Dumbbell at the chest, elbows inside the knees",b:"load"},
+{n:"Goblet squat",g:"legs",e:"db",c:"Dumbbell at the chest, elbows inside the knees",b:"load",k:1},
 {n:"Dumbbell lunge",g:"legs",e:"db",c:"Weights by your sides, tall through the chest",b:"load"},
 {n:"Dumbbell step-up",g:"legs",e:"db",c:"Drive through the top foot, control the way down",b:"load",u:1},
-{n:"Romanian deadlift",g:"legs",e:"db",c:"Hinge at the hips, soft knees, flat back",b:"load"},
+{n:"Romanian deadlift",g:"legs",e:"db",c:"Hinge at the hips, soft knees, flat back",b:"load",k:1},
 {n:"Dumbbell sumo squat",g:"legs",e:"db",c:"One weight between the legs, wide stance",b:"load"},
 {n:"Dumbbell front squat",g:"legs",e:"db",c:"Weights at the shoulders, elbows high",b:"load"},
 {n:"Banded squat",g:"legs",e:"bd",c:"Band above the knees, push them out"},
@@ -659,7 +663,7 @@ const EX=[
 {n:"Hip thrust",g:"glutes",e:"bw",c:"Shoulders on the sofa, chin tucked"},
 {n:"Bridge pulse",g:"glutes",e:"bw",c:"Hold at the top, small pulses"},
 {n:"Kneeling kickback",g:"glutes",e:"bw",c:"Straight leg back, no arch in the low back",u:1},
-{n:"Dumbbell hip thrust",g:"glutes",e:"db",c:"Weight across the hips, full lockout",b:"load"},
+{n:"Dumbbell hip thrust",g:"glutes",e:"db",c:"Weight across the hips, full lockout",b:"load",k:1},
 {n:"Weighted glute bridge",g:"glutes",e:"db",c:"Weight on the hips, pause at the top",b:"load"},
 {n:"Single-leg deadlift",g:"glutes",e:"db",c:"Hinge forward, back leg long behind",b:"load",u:1},
 {n:"Banded glute bridge",g:"glutes",e:"bd",c:"Band above the knees, press out as you rise"},
@@ -704,17 +708,17 @@ const EX=[
 {n:"Push-up",g:"upper",e:"bw",c:"Elbows back at 45 degrees, body in a line"},
 {n:"Incline push-up",g:"upper",e:"bw",c:"Hands on the sofa or a chair"},
 {n:"Knee push-up",g:"upper",e:"bw",c:"Hips low, straight line knees to head"},
-{n:"Tricep dip",g:"upper",e:"bw",c:"Chair behind you, elbows point back"},
+{n:"Tricep dip",g:"arms",e:"bw",c:"Chair behind you, elbows point back"},
 {n:"Pike push-up",g:"upper",e:"bw",c:"Hips high, crown towards the floor"},
 {n:"Diamond push-up",g:"upper",e:"bw",c:"Hands together, elbows tight"},
 {n:"Wide push-up",g:"upper",e:"bw",c:"Hands wide, chest to the floor"},
 {n:"Down dog to plank",g:"upper",e:"bw",c:"Flow between the two, strong shoulders"},
-{n:"Shoulder press",g:"upper",e:"db",c:"Press overhead, ribs down, no arch"},
-{n:"Bent-over row",g:"upper",e:"db",c:"Flat back, pull the elbows past the ribs"},
-{n:"Chest press",g:"upper",e:"db",c:"On the floor, elbows to a soft touch"},
-{n:"Bicep curl",g:"upper",e:"db",c:"Elbows pinned to the sides"},
-{n:"Hammer curl",g:"upper",e:"db",c:"Palms facing in, no swing"},
-{n:"Tricep extension",g:"upper",e:"db",c:"Weight behind the head, elbows still"},
+{n:"Shoulder press",g:"upper",e:"db",c:"Press overhead, ribs down, no arch",k:1},
+{n:"Bent-over row",g:"upper",e:"db",c:"Flat back, pull the elbows past the ribs",k:1},
+{n:"Chest press",g:"upper",e:"db",c:"On the floor, elbows to a soft touch",k:1},
+{n:"Bicep curl",g:"arms",e:"db",c:"Elbows pinned to the sides",k:1},
+{n:"Hammer curl",g:"arms",e:"db",c:"Palms facing in, no swing"},
+{n:"Tricep extension",g:"arms",e:"db",c:"Weight behind the head, elbows still",k:1},
 {n:"Lateral raise",g:"upper",e:"db",c:"Light weight, lift to shoulder height"},
 {n:"Front raise",g:"upper",e:"db",c:"Straight arms up to eye level"},
 {n:"Reverse fly",g:"upper",e:"db",c:"Hinge forward, squeeze the shoulder blades"},
@@ -724,8 +728,8 @@ const EX=[
 {n:"Band row",g:"upper",e:"bd",c:"Band around the feet, pull to the ribs"},
 {n:"Band pull-apart",g:"upper",e:"bd",c:"Arms straight, open the chest"},
 {n:"Banded overhead press",g:"upper",e:"bd",c:"Stand on the band, press tall"},
-{n:"Banded bicep curl",g:"upper",e:"bd",c:"Stand on the band, slow on the way down"},
-{n:"Tricep pushdown",g:"upper",e:"bd",c:"Band anchored high, lock the elbows out"},
+{n:"Banded bicep curl",g:"arms",e:"bd",c:"Stand on the band, slow on the way down"},
+{n:"Tricep pushdown",g:"arms",e:"bd",c:"Band anchored high, lock the elbows out"},
 {n:"Face pull",g:"upper",e:"bd",c:"Pull to the forehead, elbows high"},
 {n:"Banded chest press",g:"upper",e:"bd",c:"Band behind the back, press forward"},
 /* cardio */
@@ -768,13 +772,25 @@ const EX=[
 {n:"Plank reach",g:"core",e:"bw",c:"Forearm plank, reach one arm forward"},
 {n:"Straight-leg sit-up",g:"abs",e:"bw",c:"Legs long, reach past the toes"},
 /* arms and shoulders */
-{n:"Single-arm tricep extension",g:"upper",e:"db",c:"One weight behind the head, elbow points at the ceiling",u:1},
-{n:"Skull crusher",g:"upper",e:"db",c:"On your back, lower to the forehead, elbows still"},
-{n:"Concentration curl",g:"upper",e:"db",c:"Elbow braced on the thigh, slow all the way down",u:1},
-{n:"Cross-body hammer curl",g:"upper",e:"db",c:"Curl across towards the opposite shoulder"},
-{n:"Drag curl",g:"upper",e:"db",c:"Drag the weights up the body, elbows pull back"},
+{n:"Single-arm tricep extension",g:"arms",e:"db",c:"One weight behind the head, elbow points at the ceiling",u:1},
+{n:"Skull crusher",g:"arms",e:"db",c:"On your back, lower to the forehead, elbows still"},
+{n:"Concentration curl",g:"arms",e:"db",c:"Elbow braced on the thigh, slow all the way down",u:1},
+{n:"Cross-body hammer curl",g:"arms",e:"db",c:"Curl across towards the opposite shoulder"},
+{n:"Drag curl",g:"arms",e:"db",c:"Drag the weights up the body, elbows pull back"},
 {n:"Single-arm row",g:"upper",e:"db",c:"One hand braced, pull the elbow to the hip",u:1},
 {n:"Shoulder halo",g:"upper",e:"db",c:"One weight, circle it slowly around the head"},
+/* arms */
+{n:"Zottman curl",g:"arms",e:"db",c:"Curl palms up, turn palms down, lower slowly"},
+{n:"Slow negative curl",g:"arms",e:"db",c:"Curl up fast, take five seconds to lower"},
+{n:"Tricep kickback",g:"arms",e:"db",c:"Hinge forward, upper arm still, straighten behind"},
+{n:"Close-grip floor press",g:"arms",e:"db",c:"On your back, weights together, elbows tucked in"},
+{n:"Overhead band tricep extension",g:"arms",e:"bd",c:"Stand on the band, hands behind the head, press up"},
+{n:"Banded hammer curl",g:"arms",e:"bd",c:"Stand on the band, palms facing in, no swing"},
+/* single-leg, loaded */
+{n:"Dumbbell split squat",g:"legs",e:"db",c:"Weights at the sides, drop the back knee straight down",b:"load",u:1,k:1},
+{n:"Dumbbell reverse lunge",g:"legs",e:"db",c:"Weights at the sides, step back, front knee over the ankle",b:"load",u:1},
+{n:"Single-leg Romanian deadlift",g:"legs",e:"db",c:"Weight in the opposite hand, hinge, hips square",b:"load",u:1},
+{n:"Weighted single-leg hip thrust",g:"glutes",e:"db",c:"Weight on the hip, one foot down, drive up and squeeze",b:"load",u:1},
 /* full body */
 {n:"Squat to press",g:"cardio",e:"db",c:"Squat, then press overhead as you stand",b:"load"},
 {n:"Devil press",g:"cardio",e:"db",c:"Burpee, then swing both weights overhead",b:"load"},
@@ -958,14 +974,15 @@ const DEFAULTS={
   // minutes is whichever tab you are on; minsBy is what each tab remembers.
   mode:"strength", minutes:30, minsBy:{strength:30,flex:30,yoga:30},
   work:40, rest:20, perCircuit:6, hold:45, holdBy:{flex:45,yoga:45},
-  db:true, band:true, beeps:true, voice:true, pilates:true,
+  db:true, band:true, heavy:true, beeps:true, voice:true, pilates:true,
   // Katie walks a lot, so legs get less and the neglected groups get more.
-  pri:{legs:1,glutes:2,core:3,abs:3,upper:3,cardio:2},
+  pri:{legs:2,glutes:2,core:3,abs:2,upper:3,arms:3,cardio:2},
   custom:[],
   log:[],
-  kg:0
+  kg:0,
+  v:20
 };
-const LIMITS={minutes:[5,75,5],work:[15,90,5],rest:[5,60,5]};
+const LIMITS={minutes:[5,75,5],work:[15,90,5],rest:[0,60,5]};
 let S=load();
 
 function load(){
@@ -993,6 +1010,15 @@ function load(){
       // A session stamped in the future never leaves the 48-hour window, so it
       // pins every muscle group to "resting" no matter how long ago you trained.
       out.log=out.log.filter(e=>e&&typeof e.t==="number"&&e.t<=Date.now());
+      // Build 20: arms got their own group and weights are favored. Nudge older
+      // saved priorities once, then leave them alone.
+      if(!o.v||o.v<20){
+        out.pri.legs=Math.max(2,out.pri.legs);
+        out.pri.abs=Math.min(2,out.pri.abs);
+        out.pri.arms=3;
+        out.heavy=true;
+      }
+      out.v=20;
       return out;
     }
   }catch(e){}
@@ -1083,6 +1109,7 @@ function liveWeight(gid){
 function pickSet(count,exclude){
   const p=pool();
   const recent=recentNames();
+  const first=!exclude||exclude.size===0;
   const taken=exclude||new Set();
   const live=GROUPS.filter(g=>liveWeight(g.id)>0&&p.some(x=>x.g===g.id));
   const out=[],used=new Set(taken);
@@ -1090,8 +1117,14 @@ function pickSet(count,exclude){
 
   const available=(gid)=>{
     const all=p.filter(x=>x.g===gid&&!used.has(x.n));
-    const fresh=all.filter(x=>!recent.has(x.n));
-    return fresh.length?fresh:all;
+    // Key lifts are worth repeating, so they skip the recent filter.
+    const fresh=all.filter(x=>x.k||!recent.has(x.n));
+    const base=fresh.length?fresh:all;
+    if(S.heavy&&Math.random()<0.8){
+      const kit=base.filter(x=>x.e!=="bw");
+      if(kit.length) return kit;
+    }
+    return base;
   };
 
   let last=null;
@@ -1113,7 +1146,8 @@ function pickSet(count,exclude){
     }
     used.add(pick.n); taken.add(pick.n); out.push(pick);
   }
-  return bonePass(out,used);
+  // Bone swap on the first circuit only, or every circuit fills with jumps.
+  return first?bonePass(out,used):out;
 }
 
 /* Bone loading. The evidence for women through the menopause transition points
@@ -1200,8 +1234,10 @@ function buildStrength(){
                     rIn:r+1,rPer:per,
                     circuit:use.length>1?String.fromCharCode(65+c):null});
           if(lastRound&&last) return;
+          const d=S.rest+(last?breakExtra:0);
+          if(d<=0) return;
           out.push({t:last?"break":"rest",n:last?"Round break":"Rest",c:"",
-                    d:S.rest+(last?breakExtra:0),round:roundNo,rounds:totalRounds,
+                    d,round:roundNo,rounds:totalRounds,
                     rIn:r+1,rPer:per,
                     circuit:use.length>1?String.fromCharCode(65+c):null});
         });
